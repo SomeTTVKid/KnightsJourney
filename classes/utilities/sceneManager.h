@@ -68,6 +68,17 @@ class SceneManager{
 		float m_TransitionTimer = 0.0f;
 		float m_TransitionMaxTime = 0.6f; 
 		float m_Opacity = 0.0f; 
+		// Time & Day
+		float m_TimeOfDay = 0.0f;
+		int m_DaysPassed = 0;
+		static constexpr float m_DayLengthInSeconds = 600.0f;
+		static constexpr float m_Noon = 6.0f / 24.0f;
+		static constexpr float m_DuskStart = 13.0f / 24.0f;
+		static constexpr float m_NightStart = 16.0f / 24.0f;
+		static constexpr float m_DawnStart = 22.5f / 24.0f;
+		static constexpr float m_CycleEnd = 1.0f;
+		static constexpr float m_DayEdgeAlpha = 15.0f;
+		static constexpr float m_MaxNightAlpha = 155.0f;
 		//
 		bool m_PendingPause = false;
 		float m_PauseTimer = 0.0f;
@@ -88,6 +99,14 @@ class SceneManager{
 		};
 
 		float CharacterPanelStatX = m_CharacterPanel.x + 5;
+
+		// MINIMAP
+		Rectangle m_MiniMap{
+			G_VARS.WIDTH - 200 * G_VARS.WIDTH_SCALE, 
+			0, 
+			200 * G_VARS.WIDTH_SCALE, 
+			150 * G_VARS.HEIGHT_SCALE
+		};
 
 		// Melee Weapon Slot
 		Rectangle m_MeleeSlot{
@@ -129,10 +148,23 @@ class SceneManager{
 			66 * G_VARS.HEIGHT_SCALE
 		};
 
-		// Action Bar
+		// Spell Action Bar
 		Rectangle m_ActionBar = {
-			G_VARS.WIDTH / 2.0f - 80 * G_VARS.WIDTH_SCALE / 2.0f, 
-			G_VARS.HEIGHT - 150 * G_VARS.HEIGHT_SCALE, 
+			// Half of the screen
+			// Plus the offset to move it right
+			G_VARS.WIDTH / 2.0f + 10 * G_VARS.WIDTH_SCALE, 
+			G_VARS.HEIGHT - 250 * G_VARS.HEIGHT_SCALE, 
+			80 * G_VARS.WIDTH_SCALE, 
+			95 * G_VARS.HEIGHT_SCALE
+		};
+		
+		// TEST WEAPON ACTION BAR
+		Rectangle m_WeaponActionBar = {
+			// Half of the screen
+			// Minus of the offset to move it left
+			// Minus the width of the action bar
+			G_VARS.WIDTH / 2.0f - 10 * G_VARS.WIDTH_SCALE - 80 * G_VARS.WIDTH_SCALE, 
+			G_VARS.HEIGHT - 250 * G_VARS.HEIGHT_SCALE, 
 			80 * G_VARS.WIDTH_SCALE, 
 			95 * G_VARS.HEIGHT_SCALE
 		};
