@@ -11,17 +11,17 @@
 // And we have a local pointer to player obj...viable then
 // Starts off at 0 and player can increase in slight increments
 
+// REMOVE SPELL SPAWNING OFFSET
+// Wherever the fuck I put that thing...
+
 class Projectile{
 	public:
-		Projectile(Vector3 pos, Vector2 mousePos) 
-			: m_Position(pos), m_MousePos(mousePos){
-				if(mousePos.y > G_VARS.HEIGHT / 2.0f){
-					m_Position.z += 0.1f;
-				}else{
-					m_Position.z -= 0.1f;
-				}
-				m_Position.x += 0.25f;
-
+		Projectile(Vector3 pos, Vector3 aimTarget) 
+			: m_Position(pos){
+				Vector2 aimOffset = { aimTarget.x - pos.x, aimTarget.z - pos.z };
+				m_Direction = Vector2Normalize(aimOffset);
+				m_Position.x += m_Direction.x * 0.25f;
+				m_Position.z += m_Direction.y * 0.25f;
 		}
 		virtual ~Projectile(){
 			std::cout << "Projectile Deleted!" << std::endl;
@@ -45,7 +45,6 @@ class Projectile{
 		Sound m_HitSound{};
 	protected:
 		Vector3 m_Position;
-		Vector2 m_MousePos;
 		Vector2 m_Direction;
 		Vector2 m_Size{};
 		BoundingBox m_Collider;
@@ -67,8 +66,8 @@ class Projectile{
 
 class Fireball : public Projectile{
 	public:
-		Fireball(Vector3 pos, Vector2 mousePos) 
-			: Projectile(pos, mousePos){
+		Fireball(Vector3 pos, Vector3 aimTarget) 
+			: Projectile(pos, aimTarget){
 				m_Size = { 0.65f, 0.65f };
 				m_Texture = m_Fireball;
 				m_LifeTime = 2.0f; 
@@ -92,8 +91,8 @@ class Fireball : public Projectile{
 
 class FrostOrb : public Projectile{
 	public:
-		FrostOrb(Vector3 pos, Vector2 mousePos) 
-			: Projectile(pos, mousePos){
+		FrostOrb(Vector3 pos, Vector3 aimTarget) 
+			: Projectile(pos, aimTarget){
 				m_Size = { 0.75f, 0.75f };
 				m_Texture = m_FrostOrb;
 				m_LifeTime = 3.5f; 
@@ -117,8 +116,8 @@ class FrostOrb : public Projectile{
 
 class LightningBolt : public Projectile{
 	public:
-		LightningBolt(Vector3 pos, Vector2 mousePos) 
-			: Projectile(pos, mousePos){
+		LightningBolt(Vector3 pos, Vector3 aimTarget) 
+			: Projectile(pos, aimTarget){
 				m_Size = { 0.55f, 0.55f };
 				m_Texture = m_LightningBolt;
 				m_LifeTime = 1.0f;
