@@ -32,6 +32,7 @@ class Player : public Entity{
 		Vector2& GetWorldSize();
 		Vector3& GetLastPos();
 		Vector3& GetSpawnPoint();
+		std::string& GetCurrentSpellCooldown();
 		float& GetHealth() override;
 		float& GetMana();
 		float& GetMaxHealth();
@@ -43,7 +44,10 @@ class Player : public Entity{
 		float& GetDefense();
 		float& GetSpeed();
 		float& GetSpellDamage();
+		float& GetSpellCooldown();
+		float& GetCastTimer();
 		size_t& GetInventoryMaxSize();
+		bool& GetCastedState();
 		//
 		Texture2D m_SpellTexture = LoadTexture("classes/projectiles/artwork/fireball_image.png");
 		//
@@ -89,6 +93,8 @@ class Player : public Entity{
 		bool m_Sprinting = false;
 		bool m_Walking = false;
 		float m_SpellCooldown{};
+		std::string m_CurrentSpellCooldown = "1.00";
+		// Return this to get time remaining for cooldown display
 		float m_CastTimer{};
 		// Tool Cooldown
 		float m_SwingCooldown{};
