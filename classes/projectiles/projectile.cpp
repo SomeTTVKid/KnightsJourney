@@ -21,11 +21,29 @@ void Projectile::Draw(Camera3D& camera){
 
 		DrawBillboardPro(camera, m_Texture, source, m_Position, up, m_Size, {}, 0.0f, WHITE);
 
-		Vector3 colliderMin = { m_Position.x + m_Size.x / 6.5f, m_Position.y, m_Position.z - m_Size.x / 2.5f};
-		Vector3 colliderMax = { m_Position.x + m_Size.x - m_Size.x / 6.5f, m_Position.y + m_Size.y, m_Position.z + m_Size.x / 8.5f};
+		float halfWidth = m_Size.x / 2.0f;
+		float halfHeight = m_Size.y / 2.0f;
+		Vector3 colliderMin = {
+			m_Position.x - halfWidth,
+			m_Position.y - halfHeight,
+			m_Position.z - halfWidth
+		};
+		Vector3 colliderMax = {
+			m_Position.x + halfWidth,
+			m_Position.y + halfHeight,
+			m_Position.z + halfWidth
+		};
 		m_Collider = { colliderMin, colliderMax };
+
+		// Draw direction of spell
 		if(G_VARS.DEBUG_MODE){
 			DrawBoundingBox( m_Collider, m_Color);
+			Vector3 directionEnd = {
+				m_Position.x + m_Direction.x * 2.0f,
+				m_Position.y,
+				m_Position.z + m_Direction.y * 2.0f
+			};
+			DrawLine3D(m_Position, directionEnd, RED);
 		}
 	}
 }
@@ -36,10 +54,6 @@ void Projectile::Update(float& dT){
 		if(m_Timer >= m_LifeTime){
 			m_Alive = false;
 		}else{
-			Vector2 startPos = {G_VARS.WIDTH / 2.0f, G_VARS.HEIGHT / 2.0f};
-			m_Direction = Vector2Subtract(m_MousePos, startPos);
-			m_Direction = Vector2Normalize(m_Direction);
-
 			m_Position.x += m_Direction.x * m_Speed * dT;
 			m_Position.z += m_Direction.y * m_Speed * dT;
 
