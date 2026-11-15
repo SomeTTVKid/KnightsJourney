@@ -333,6 +333,9 @@ void Scene::Update(float& dT){
 				for( auto& enemy : m_Enemies){
 					if(CheckCollisionBoxes(projectile->GetCollider(), enemy->GetCollider())){
 						projectile->GetState() = false;
+						// When we add spell effects
+						// Check for boolean spell state here
+						// Then apply the effect BEFORE doing damage for future thinking
 						enemy->TakeDamage(projectile->GetDamage());
 						enemy->GetPos().x += projectile->GetVector().x * 10.0f * dT;
 						enemy->GetPos().z += projectile->GetVector().y * 10.0f * dT;
@@ -347,12 +350,12 @@ void Scene::Update(float& dT){
 				}
 
 				// Collision with structures
-				for( auto& structure : m_Structures){
-					if(CheckCollisionBoxes(projectile->GetCollider(), structure->GetCollider())){
-						projectile->GetState() = false;
-						break;
-					}
-				}
+				// for( auto& structure : m_Structures){
+				// 	if(CheckCollisionBoxes(projectile->GetCollider(), structure->GetCollider())){
+				// 		projectile->GetState() = false;
+				// 		break;
+				// 	}
+				// }
 
 				// Collision with npcs
 				for( auto& npc : m_Npcs){
