@@ -12,13 +12,75 @@
 // Potential TODO
 // Could also look into where exactly our raycast is postitioned in regards to the player size, y might be off
 
-// WHEN ADDING A NEW SCENE
-// Create new scene header and cpp file
-// Add new scene in enum class inside of global variables
-// Add new switch case statement inside of scenemanager.cpp, Line 56. ChangeScene()
-// Fill out new scene with functions
-
 // TODO NEXT
+
+// Add state to structures
+// Create fake light source?
+// Look into scaling alpha of textures higher??
+
+// Change inventory rec and character panel to properly account for fullscreen
+// Change all UI widths and heights to get a good looking fullscreen
+
+// Create new UI artwork that looks more simple, less flashy
+
+// Think of a theme
+
+// Flesh out MiniMap
+// This is going to suck
+
+// Create artwork for scene floors
+// Implement drawing this texture in place of the current ground implementation
+
+// Create a enum class for holding scenes that should NOT be effected by day/night
+// Check if current scene is not in enum class?
+// Render day night cycle properly
+// Else just keep incrementing time
+
+// Move Action bars to be:
+//		G_VARS.WIDTH / 2.0f (+/-) offSet (+/-) m_ActionBar.width * G_VARS.WIDTH_SCALE;?:
+// I think, might be wonky with scaling but we will see
+
+// Remove magic numbers from SceneManager
+
+// Bind MINIMAP display to key press
+
+// Remove all spells from player and set them to a locked state
+// Later on change locked state to unlock
+
+// Change Action Bar sizes and location
+// Change artwork to easily include ui element effects on the "card" 
+
+// Add on hover effect to equiped spell and weapon on action bar
+// Take into account stats + base_damage for stat display
+// Show cooldown on that card + player_spellCooldown
+
+// Create a vector of strings for popup dialogue
+// Render the dialogue with PopUp() and remove the dialogue at the end 
+// Remove use of G_VARS.POPUP
+
+// Move ALL artwork to main artwork folder
+// On github, create new branch that only has artwork and the executable
+// in gitignore, ignore all files that are NOT .exe and the artwork folder
+// MAYBE? would be very annoying keeping track of two?
+
+// Add cooldown time and currentCooldown timer as DrawText on Spell Action Bar
+
+// Think about adding identifier to spell effects
+// Implement explosion, shock, freeze, and fire
+// Explosion:
+//		Create a bounding box that is thin and wide
+//		Secondary check for damage on that bounding box somewhere somehow
+// Shock:
+//		Freeze enemy ai for a duration based on tier?
+// Freeze:
+//		Modify enemy attack speed and movement speed
+// Fire:
+//		Apply state to enemy, causing damage for duration
+
+// Create a rect for the items in our inventory to interact with 
+// Check for collision on click in scene.cpp 
+// Create new gui for unequipping items
+// Call move on pointers BACK into inventory 
 
 // TODO Add more debug keybinds PUH-LEASE!
 // Unbind chicken mode from down key
@@ -28,8 +90,6 @@
 // We also need changing variables for our player stats
 
 // TODO Fix level 3 from using player height with level loader
-
-// TODO FOR THE LOVE OF GOD FIX THE SPELL TARGETING
 
 // TODO Create new controls and update control list/readme :D
 
@@ -51,11 +111,6 @@
 // TODO Make a stat for spell cooldown? for jewelry pieces to effect
 // Think more about how we want stats to be effected by what slots?
 
-// TODO Think about making some sort of day and night cycle...
-// Early ideas are putting a transparent rectangle ontop of the screen that slowly changes color and transparency??
-// Def would need to think about shadows maybe?
-// Maybe adding in 'Light sources' would be cool
-
 // TODO Create two functions for the rendering of melee weapons and wands
 // Make sure to include them when calling swing/cast 
 // Each one will need a timer for rendering the image of the weapon
@@ -73,12 +128,6 @@
 // TODO Add npc interaction into each scene individually so we can force certain interactions
 // Maybe add in an extra button press to accept a 'quest' so that you cant spam through and miss instructions
 // Dunno if we really need this tbh, with ActiveQuest in now
-
-// TODO Figure out how to make a local state for popup text function so that we can have multiple of them on the screen at once
-// The real issue here is this needs to be called within an area that we are already calling Mode3D
-// We also need to make sure that the text doesnt get updated with say another ones data I.E
-// If we attack one tree and its health it 20/40 and then quickly attack another and its health is 10/40
-// We need to properly display both health values in the text without the second one updating the first
 
 // TODO Fix our structure ids for trees and mine-able stone at least
 // Do we need another enum class for resource vs non-resource?
