@@ -54,6 +54,7 @@ void Player::Update(float& dT){
 			
 			UnloadTexture(m_SpellTexture);
 
+			// Add our cooldown text assignment here
 			switch(m_SelectedSpell){
 				case 0: m_SpellTexture = LoadTexture("classes/projectiles/artwork/fireball_image.png"); m_SpellDamage = 2.0; break;
 				case 1: m_SpellTexture = LoadTexture("classes/projectiles/artwork/frostorb_image.png"); m_SpellDamage = 2.5; break;
@@ -98,6 +99,12 @@ void Player::Update(float& dT){
 		// WIZARD TIME!!!
 		if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) && !G_VARS.IN_DIALOGUE && m_Casted != true){
 			Vector2 mousePos = GetMousePosition();
+			Ray mouseRay = GetMouseRay(mousePos, Scene::m_Camera);
+			float distanceToAimPlane = (GetPos().y - mouseRay.position.y) / mouseRay.direction.y;
+			Vector3 aimTarget = Vector3Add(
+				mouseRay.position,
+				Vector3Scale(mouseRay.direction, distanceToAimPlane)
+			);
 
 			// Add future spells to here for mana checks
 			switch(m_SelectedSpell){
@@ -111,22 +118,27 @@ void Player::Update(float& dT){
 
 				// Add future spells to here for creating them
 				switch(m_SelectedSpell){
-					case 0: m_CurrentSpell = std::make_unique<Fireball>(GetPos(), mousePos); break;
-					case 1: m_CurrentSpell = std::make_unique<FrostOrb>(GetPos(), mousePos); break;
-					case 2: m_CurrentSpell = std::make_unique<LightningBolt>(GetPos(), mousePos); break;
+					case 0: m_CurrentSpell = std::make_unique<Fireball>(GetPos(), aimTarget); break;
+					case 1: m_CurrentSpell = std::make_unique<FrostOrb>(GetPos(), aimTarget); break;
+					case 2: m_CurrentSpell = std::make_unique<LightningBolt>(GetPos(), aimTarget); break;
 				}
 
 				m_Mana -= m_CurrentSpell->ManaCost();
 				m_SpellCooldown = m_CurrentSpell->SpellCooldown();
+				// Somehow move this to our swap function
+				m_CurrentSpellCooldown = std::format("{:.2f}", m_SpellCooldown);
 				PlaySound(m_CurrentSpell->m_CastingSound);
 				Scene::m_Projectiles.push_back(std::move(m_CurrentSpell));
 				m_Casted = true;
 
 			}
-			// TODO Add out of mana / not enough mana popup here
-			// Would be cool to flash the mana bar as well??? 
-			// Change the color of the mana stars to slowly fade from white to yellow and back a few times???
-			// Create some sort of rng message to choose from either out of mana or not enough mana :D
+
+			if(!m_Casted){
+				Vector3 tempPos = {m_Pos.x - 2.0f, m_Pos.y + 1.8f, m_Pos.z};
+				SceneManager::GetInstance().GetCurrentScene()->ResetPopupText();
+				SceneManager::GetInstance().GetCurrentScene()->SetPopupInfo("You are out of Mana.", tempPos, 85, 250, 228);
+				G_VARS.POPUP_TEXT = true;
+			}
 		}
 
 		// TEMP stat changes
@@ -291,6 +303,22 @@ void Player::Update(float& dT){
 	}
 }
 
+float& Player::GetSpellCooldown(){
+	return m_SpellCooldown;
+}
+
+bool& Player::GetCastedState(){
+	return m_Casted;
+}
+
+float& Player::GetCastTimer(){
+	return m_CastTimer;
+}
+
+std::string& Player::GetCurrentSpellCooldown(){
+	return m_CurrentSpellCooldown;
+}
+
 void::Player::Draw(Camera3D& camera){
 	Entity::Draw(camera);
 }
@@ -369,26 +397,38 @@ void Player::RemoveFromInventory(std::shared_ptr<Item>& item){
 	}
 }
 
-
 // TODO Add audio queues to using or equipping items :D
 void Player::UseConsumable(std::shared_ptr<Item>& item){
+	Vector3 tempPos = {m_Pos.x - 2.0f, m_Pos.y + 1.8f, m_Pos.z};
+	SceneManager::GetInstance().GetCurrentScene()->ResetPopupText();
 	switch(item->GetID()){
 		case Item::ItemID::HEALTH_POTION: 
-			if(m_Health + item->GetRestoreAmount() <= m_MaxHealth){
-				m_Health += item->GetRestoreAmount();
-				RemoveFromInventory(item);
-			}else if(m_Health + item->GetRestoreAmount() >= m_MaxHealth && m_Health < m_MaxHealth){
-				m_Health = m_MaxHealth;
-				RemoveFromInventory(item);
+			if(m_Health >= m_MaxHealth){
+				SceneManager::GetInstance().GetCurrentScene()->SetPopupInfo(
+					"Your Health is already full.",
+					tempPos,
+					255, 0, 0
+				);
+				G_VARS.POPUP_TEXT = true;
+				break;
 			}
+
+			m_Health = std::min(m_Health + item->GetRestoreAmount(), m_MaxHealth);
+			RemoveFromInventory(item);
 			break;
 		case Item::ItemID::MANA_POTION: 
-			if(m_Mana + item->GetRestoreAmount() < m_MaxMana){
-				m_Mana += item->GetRestoreAmount();
-				RemoveFromInventory(item);
-			}else if(m_Mana + item->GetRestoreAmount() >= m_MaxMana && m_Mana < m_MaxMana){
-				RemoveFromInventory(item);
+			if(m_Mana >= m_MaxMana){
+				SceneManager::GetInstance().GetCurrentScene()->SetPopupInfo(
+					"Your Mana is already full.",
+					tempPos,
+					0, 0, 255
+				);
+				G_VARS.POPUP_TEXT = true;
+				break;
 			}
+
+			m_Mana = std::min(m_Mana + item->GetRestoreAmount(), m_MaxMana);
+			RemoveFromInventory(item);
 			break;
 		default : std::cout << "Error in use consumable function in player.cpp" << std::endl;
 	}
