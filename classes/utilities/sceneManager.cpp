@@ -149,13 +149,14 @@ void SceneManager::DrawHeartsAndMana(){
 }
 
 void SceneManager::ScaleUI(){
+
 	// Action Bar
-	m_ActionBar.x = G_VARS.WIDTH / 2.0f - 80 * G_VARS.WIDTH_SCALE / 2.0f; 
-	m_ActionBar.y = G_VARS.HEIGHT - 150 * G_VARS.HEIGHT_SCALE;
-	m_ActionBar.width = 80 * G_VARS.WIDTH_SCALE;
+	
+	m_ActionBar.y = G_VARS.HEIGHT - 250 * G_VARS.HEIGHT_SCALE;
 	m_ActionBar.height = 95 * G_VARS.HEIGHT_SCALE;
 
-	m_SpellTexDimension = {50 * G_VARS.WIDTH_SCALE, 75 * G_VARS.HEIGHT_SCALE};
+	m_WeaponActionBar.y = G_VARS.HEIGHT - 250 * G_VARS.HEIGHT_SCALE;
+	m_WeaponActionBar.height = 95 * G_VARS.HEIGHT_SCALE;
 
 	// Active Quest
 	m_ActiveQuestRec.x = 0.0f;
@@ -168,10 +169,26 @@ void SceneManager::ScaleUI(){
 		m_CharacterPanel.x = G_VARS.WIDTH / 7.0f * G_VARS.WIDTH_SCALE - 27.0f;
 		m_InventoryDest.x = (float)G_VARS.WIDTH / 1.55f;
 		CharacterPanelStatX = m_CharacterPanel.x + 12;
+		m_ActionBar.x = G_VARS.WIDTH / 2.0f + 20 * G_VARS.WIDTH_SCALE; 
+		m_ActionBar.width = 90 * G_VARS.WIDTH_SCALE;
+		m_WeaponActionBar.x = G_VARS.WIDTH / 2.0f - 20 * G_VARS.WIDTH_SCALE - 80 * G_VARS.WIDTH_SCALE;
+		m_WeaponActionBar.width = 90 * G_VARS.WIDTH_SCALE;
+		m_SpellTexDimension = {60 * G_VARS.WIDTH_SCALE, 75 * G_VARS.HEIGHT_SCALE};
+		m_MiniMap.x = G_VARS.WIDTH - 200 * G_VARS.WIDTH_SCALE;
+		m_MiniMap.width = 210 * G_VARS.WIDTH_SCALE;
+		m_MiniMap.height = 180 * G_VARS.HEIGHT_SCALE;
 	}else{
 		m_CharacterPanel.x = G_VARS.WIDTH / 7.0f * G_VARS.WIDTH_SCALE;
 		m_InventoryDest.x = (float)G_VARS.WIDTH / 1.46f;
 		CharacterPanelStatX = m_CharacterPanel.x + 5;
+		m_ActionBar.x = G_VARS.WIDTH / 2.0f + 10 * G_VARS.WIDTH_SCALE; 
+		m_ActionBar.width = 80 * G_VARS.WIDTH_SCALE;
+		m_WeaponActionBar.x = G_VARS.WIDTH / 2.0f - 10 * G_VARS.WIDTH_SCALE - 80 * G_VARS.WIDTH_SCALE;
+		m_WeaponActionBar.width = 80 * G_VARS.WIDTH_SCALE;
+		m_SpellTexDimension = {50 * G_VARS.WIDTH_SCALE, 75 * G_VARS.HEIGHT_SCALE};
+		m_MiniMap.x = G_VARS.WIDTH - 200 * G_VARS.WIDTH_SCALE;
+		m_MiniMap.width = 200 * G_VARS.WIDTH_SCALE;
+		m_MiniMap.height = 150 * G_VARS.HEIGHT_SCALE;
 	}
 	
 	m_CharacterPanel.y = G_VARS.HEIGHT - 300 * G_VARS.HEIGHT_SCALE;
@@ -431,6 +448,12 @@ void SceneManager::Update(float& dT){
 			m_CurrentScene->Update(dT);
 		}
 
+		// Update TimeOfDay
+		// Day Length is 10 minutes
+		if(m_CurrentSceneID != G_VARS.MAIN_MENU){
+			m_TimeOfDay = std::fmod(m_TimeOfDay + dT / m_DayLengthInSeconds, 1.0f);
+		}
+
 		fullHearts = static_cast<int>(Scene::m_Player->GetHealth() / Scene::m_Player->m_HealthPerHeart);
 		maxHearts = static_cast<int>(Scene::m_Player->GetMaxHealth() / Scene::m_Player->m_HealthPerHeart);
 
@@ -465,6 +488,40 @@ void SceneManager::Draw(){
 			DrawFPS(G_VARS.WIDTH / 2.0f, 0);
 		}
 
+		// Day/Night Cycle
+		float nightAlpha = 0.0f;
+
+		if(m_TimeOfDay < m_Noon){
+			const float morningProgress = m_TimeOfDay / m_Noon;
+			nightAlpha = (1.0f - morningProgress) * m_DayEdgeAlpha;
+		}else if(m_TimeOfDay < m_DuskStart){
+			const float afternoonProgress =
+				(m_TimeOfDay - m_Noon) / (m_DuskStart - m_Noon);
+			nightAlpha = afternoonProgress * m_DayEdgeAlpha;
+		}else if(m_TimeOfDay < m_NightStart){
+
+			const float duskProgress = (m_TimeOfDay - m_DuskStart) / (m_NightStart - m_DuskStart);
+			nightAlpha = m_DayEdgeAlpha +
+				std::clamp(duskProgress, 0.0f, 1.0f) *
+				(m_MaxNightAlpha - m_DayEdgeAlpha);
+
+		}else if(m_TimeOfDay >= m_NightStart && m_TimeOfDay < m_DawnStart){
+
+			nightAlpha = m_MaxNightAlpha;
+
+		}else if(m_TimeOfDay >= m_DawnStart){
+
+			const float dawnProgress = (m_CycleEnd - m_TimeOfDay) / (m_CycleEnd - m_DawnStart);
+			nightAlpha = m_DayEdgeAlpha +
+				std::clamp(dawnProgress, 0.0f, 1.0f) *
+				(m_MaxNightAlpha - m_DayEdgeAlpha);
+		}
+
+		Color nightTint = { 10, 15, 40, static_cast<unsigned char>(nightAlpha) };
+		if (m_CurrentSceneID != G_VARS.MAIN_MENU) {
+			DrawRectangle(0, 0, G_VARS.WIDTH, G_VARS.HEIGHT, nightTint);
+		}
+
 		// Draw Interact Text
 		if(G_VARS.DISPLAY_TEXT){
 			m_CurrentScene->DisplayInteractText();
@@ -479,6 +536,16 @@ void SceneManager::Draw(){
 		if(m_CurrentSceneID != 0){
 			DrawUI();
 	
+		}
+
+		// Test method for finding center of viewport
+		if(G_VARS.DEBUG_MODE && m_CurrentSceneID != G_VARS.MAIN_MENU){
+			const float screenCenterX = static_cast<float>(G_VARS.WIDTH) / 2.0f;
+			DrawLineEx(
+				{screenCenterX, 0.0f},
+				{screenCenterX, static_cast<float>(G_VARS.HEIGHT)},
+				2.0f,
+				RED);
 		}
 
 	// Alive and Paused
@@ -513,7 +580,7 @@ void SceneManager::DrawUI(){
 		G_VARS.CHARACTER_PANEL = false;
 		DrawDialogue();
 	}else{
-		// Draw Action Bar
+		// Draw Spell Action Bar
 		DrawTexturePro(
 			m_ActionBarTex,
 			{0.0f, 0.0f, (float)m_ActionBarTex.width, (float)m_ActionBarTex.height},
@@ -528,6 +595,25 @@ void SceneManager::DrawUI(){
 			m_SpellTexDimension.x, 
 			m_SpellTexDimension.y},
 			{}, 0.0f, WHITE);
+
+		// Spell keybind
+		DrawTextPro(G_VARS.FONT, "RMB", {m_ActionBar.x, m_ActionBar.y - m_ActionBar.height + 25}, {}, 0.0f, 38 * G_VARS.WIDTH_SCALE, G_VARS.FONT_SPACING, WHITE);
+
+		// Spell cooldown
+		// Check if player->spell is on cooldown
+		// Draw the current time remaining on the spell cooldown
+		if(Scene::m_Player->GetCastedState()){
+			// Get the currentSpells cooldown - the timer
+			float timeRemaining = Scene::m_Player->GetSpellCooldown() - Scene::m_Player->GetCastTimer();
+			std::string timeAsString = std::format("{:.2f}", timeRemaining);
+			DrawTextPro(G_VARS.FONT, timeAsString.c_str(), {m_ActionBar.x + m_ActionBar.width / 3.5, m_ActionBar.y + m_ActionBar.height / 3.5}, {}, 0.0f, 38 * G_VARS.WIDTH_SCALE, G_VARS.FONT_SPACING, WHITE);
+		}
+		
+		// TEMP WEAPON ACTION BAR DRAW CALL
+		DrawRectangleRec(m_WeaponActionBar, RED);
+
+		// TEMP WEAPON KEYBIND
+		DrawTextPro(G_VARS.FONT, "LMB", {m_WeaponActionBar.x, m_WeaponActionBar.y - m_ActionBar.height + 25}, {}, 0.0f, 38 * G_VARS.WIDTH_SCALE, G_VARS.FONT_SPACING, WHITE);
 	}
 
 	// Draw Inventory
@@ -552,7 +638,30 @@ void SceneManager::DrawUI(){
 	DrawHeartsAndMana();
 
 // MiniMap
-	DrawRectangle(G_VARS.WIDTH - 200 * G_VARS.WIDTH_SCALE, 0, 200 * G_VARS.WIDTH_SCALE, 150 * G_VARS.HEIGHT_SCALE, {253, 249, 0, 100});
+	DrawRectangleRec(m_MiniMap, {253, 249, 0, 100});
+
+// Draw Time of Day
+	constexpr float startHour = 6.0f;
+	const float clockHours24 = std::fmod(startHour + m_TimeOfDay * 24.0f, 24.0f);
+
+	// Keep 12 hour cycles, swap 0 -> 12 
+	const int hour24 = static_cast<int>(clockHours24);
+	int displayHour = hour24 % 12;
+	if(displayHour == 0){
+		displayHour = 12;
+	}
+	const int minutes = static_cast<int>((clockHours24 - hour24) * 60.0f);
+	const char* period = hour24 < 12 ? "AM" : "PM";
+	const std::string clockText = std::format("{:02}:{:02} {}", displayHour, minutes, period);
+	const Vector2 clockTextSize = MeasureTextEx(G_VARS.FONT, clockText.c_str(), 22 * G_VARS.WIDTH_SCALE, G_VARS.FONT_SPACING);
+
+	// Middle of minimap - textSize / 2.0f;
+	DrawText(
+		clockText.c_str(), 
+		m_MiniMap.x + m_MiniMap.width / 2.0f - clockTextSize.x / 2.0f, 
+		m_MiniMap.y + m_MiniMap.height + 15 * G_VARS.HEIGHT_SCALE, 
+		22 * G_VARS.WIDTH_SCALE, 
+		WHITE);
 
 // Current Active Quest
 	// TODO Make this a variable that we can acccess and change to update current quest objective
