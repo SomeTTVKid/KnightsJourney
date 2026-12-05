@@ -54,10 +54,6 @@
 // Take into account stats + base_damage for stat display
 // Show cooldown on that card + player_spellCooldown
 
-// Create a vector of strings for popup dialogue
-// Render the dialogue with PopUp() and remove the dialogue at the end 
-// Remove use of G_VARS.POPUP
-
 // Move ALL artwork to main artwork folder
 // On github, create new branch that only has artwork and the executable
 // in gitignore, ignore all files that are NOT .exe and the artwork folder
