@@ -49,7 +49,6 @@ struct GlobalVariables{
 	bool ITEM_SELECTED = false;
 	bool CHARACTER_PANEL = false;
 	bool DYSLEXIC = false;
-	bool POPUP_TEXT = false;
 
 	// Skin States
 	bool UPDATE_SKIN = false;
