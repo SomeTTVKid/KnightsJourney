@@ -6,6 +6,7 @@
 #include "classes/utilities/globalVariables.h"
 #include "classes/utilities/levelLoader.h"
 #include "classes/projectiles/projectile.h"
+#include <algorithm>
 #include <memory>
 #include <format>
 
@@ -83,12 +84,10 @@ void Player::Update(float& dT){
 					if(CheckCollisionBoxes(GetCollider(), enemy->GetCollider())){
 						enemy->TakeDamage(m_Damage);
 						// Update text AND position
-						if(G_VARS.POPUP_TEXT){
-							SceneManager::GetInstance().GetCurrentScene()->ResetPopupText();
-						}
-						std::string m_Text = std::format("{:.2f}", m_Damage);
-						SceneManager::GetInstance().GetCurrentScene()->SetPopupInfo(m_Text, enemy->GetPos(), 255, 0, 0);
-						G_VARS.POPUP_TEXT = true;
+						std::string popupText = std::format("{:.2f}", m_Damage);
+						Vector3 popupPosition = enemy->GetPos();
+						popupPosition.y += 1.0f;
+						Scene::m_PopupMessages.emplace_back(popupText, popupPosition);
 						
 					}
 				}
@@ -134,10 +133,10 @@ void Player::Update(float& dT){
 			}
 
 			if(!m_Casted){
-				Vector3 tempPos = {m_Pos.x - 2.0f, m_Pos.y + 1.8f, m_Pos.z};
-				SceneManager::GetInstance().GetCurrentScene()->ResetPopupText();
-				SceneManager::GetInstance().GetCurrentScene()->SetPopupInfo("You are out of Mana.", tempPos, 85, 250, 228);
-				G_VARS.POPUP_TEXT = true;
+				std::string popupText = "You are out of Mana.";
+				Vector3 popupPosition = {m_Pos.x - 2.0f, m_Pos.y + 1.8f, m_Pos.z};
+				Scene::m_PopupMessages.emplace_back(popupText, popupPosition);
+
 			}
 		}
 
@@ -399,17 +398,13 @@ void Player::RemoveFromInventory(std::shared_ptr<Item>& item){
 
 // TODO Add audio queues to using or equipping items :D
 void Player::UseConsumable(std::shared_ptr<Item>& item){
-	Vector3 tempPos = {m_Pos.x - 2.0f, m_Pos.y + 1.8f, m_Pos.z};
-	SceneManager::GetInstance().GetCurrentScene()->ResetPopupText();
+	Vector3 popupPosition = {m_Pos.x - 2.0f, m_Pos.y + 1.8f, m_Pos.z};
 	switch(item->GetID()){
 		case Item::ItemID::HEALTH_POTION: 
 			if(m_Health >= m_MaxHealth){
-				SceneManager::GetInstance().GetCurrentScene()->SetPopupInfo(
-					"Your Health is already full.",
-					tempPos,
-					255, 0, 0
-				);
-				G_VARS.POPUP_TEXT = true;
+				std::string popupText = "Your Health is already full.";
+
+				Scene::m_PopupMessages.emplace_back(popupText, popupPosition);
 				break;
 			}
 
@@ -418,12 +413,8 @@ void Player::UseConsumable(std::shared_ptr<Item>& item){
 			break;
 		case Item::ItemID::MANA_POTION: 
 			if(m_Mana >= m_MaxMana){
-				SceneManager::GetInstance().GetCurrentScene()->SetPopupInfo(
-					"Your Mana is already full.",
-					tempPos,
-					0, 0, 255
-				);
-				G_VARS.POPUP_TEXT = true;
+				std::string popupText = "Your Mana is already full.";
+				Scene::m_PopupMessages.emplace_back(popupText, popupPosition);
 				break;
 			}
 
@@ -438,9 +429,9 @@ void Player::EquipEquipment(std::shared_ptr<Item>& item){
 	switch(item->GetID()){
 		case Item::ItemID::WEAPON : 
 			if(m_MeleeSlot){
-				Vector3 tempPos = {m_Pos.x - 2.0f, m_Pos.y + 1.8f, m_Pos.z};
-				SceneManager::GetInstance().GetCurrentScene()->SetPopupInfo("Melee Weapon Already Equipped.", tempPos, 0, 255, 255);
-				G_VARS.POPUP_TEXT = true;
+				std::string popupText = "Melee weapon already equipped.";
+				Vector3 popupPosition = {m_Pos.x - 2.0f, m_Pos.y + 1.8f, m_Pos.z};
+				Scene::m_PopupMessages.emplace_back(popupText, popupPosition);
 				break;
 			}else{
 				m_MeleeSlot = item;
@@ -473,10 +464,11 @@ void Player::UseItem(std::shared_ptr<Item>& item){
 }
 
 void Player::TakeDamage(float damage){
-	if(m_Health - damage <= 0.0f){
+	damage = std::max(0.0f, damage);
+	m_Health = std::clamp(m_Health - damage, 0.0f, m_MaxHealth);
+	if(m_Health <= 0.0f){
 		m_Alive = false;
 	}else{
-		m_Health -= damage;
 		m_TookDamage = true;
 	}
 }
