@@ -11,6 +11,7 @@
 #include "classes/scenes/level02.h"
 #include "classes/scenes/level03.h"
 #include "classes/scenes/blacksmithInterior.h"
+#include <algorithm>
 #include <iomanip> 
 #include <string>
 #include <cmath>
@@ -454,8 +455,11 @@ void SceneManager::Update(float& dT){
 			m_TimeOfDay = std::fmod(m_TimeOfDay + dT / m_DayLengthInSeconds, 1.0f);
 		}
 
-		fullHearts = static_cast<int>(Scene::m_Player->GetHealth() / Scene::m_Player->m_HealthPerHeart);
 		maxHearts = static_cast<int>(Scene::m_Player->GetMaxHealth() / Scene::m_Player->m_HealthPerHeart);
+		fullHearts = static_cast<int>(std::clamp(
+			Scene::m_Player->GetHealth() / Scene::m_Player->m_HealthPerHeart,
+			0.0f,
+			static_cast<float>(maxHearts)));
 
 		fullStars = static_cast<int>(Scene::m_Player->GetMana() / Scene::m_Player->m_ManaPerStar);
 		maxStars = static_cast<int>(Scene::m_Player->GetMaxMana() / Scene::m_Player->m_ManaPerStar);
@@ -522,14 +526,13 @@ void SceneManager::Draw(){
 			DrawRectangle(0, 0, G_VARS.WIDTH, G_VARS.HEIGHT, nightTint);
 		}
 
+		if(m_CurrentScene){
+			m_CurrentScene->DrawPopupMessages();
+		}
+
 		// Draw Interact Text
 		if(G_VARS.DISPLAY_TEXT){
 			m_CurrentScene->DisplayInteractText();
-		}
-
-		if(G_VARS.POPUP_TEXT){
-			float dT = GetFrameTime();
-			m_CurrentScene->Popup_text(dT);
 		}
 
 		// Draw Everything NOT on MAIN MENU
