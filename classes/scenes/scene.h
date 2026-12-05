@@ -5,9 +5,12 @@
 #include "classes/items/item.h"
 #include "classes/npcs/npc.h"
 #include "classes/structures/structure.h"
+#include "classes/utilities/messages.h"
 #include <vector>
 #include <variant>
 #include <memory>
+#include <map>
+#include <string>
 
 class Player;
 class Entity;
@@ -25,10 +28,8 @@ class Scene{
 
 		void BuildFrame();
 		void SetInteractText();
+		void DrawPopupMessages();
 		void DisplayInteractText();
-		void Popup_text(float& dT);
-		void ResetPopupText();
-		void SetPopupInfo(std::string text, Vector3 enemyPos, unsigned char red, unsigned char green, unsigned char blue);
 		//
 		static inline Camera3D m_Camera = {
 			{ 0.0f, 1.0f, 10.0f }, 	// Position
@@ -53,6 +54,7 @@ class Scene{
 		static inline std::vector<std::unique_ptr<Enemy>> m_Enemies;
 		static inline std::vector<std::shared_ptr<Item>> m_Items;
 		static inline std::vector<std::unique_ptr<Structure>> m_Structures;
+		static inline std::vector<Message> m_PopupMessages;
 		//
 		static inline Sound m_PickUpAudio;
 		static inline Sound m_LevelEnterAudio;
