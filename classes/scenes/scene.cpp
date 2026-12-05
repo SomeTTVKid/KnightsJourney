@@ -17,34 +17,10 @@ void Scene::SetInteractText(){
 	m_WorldSpace.y = m_WorldSpace.y - 130.0f * G_VARS.HEIGHT_SCALE;
 }
 
-void Scene::Popup_text(float& dT){
-	m_TextPosition = GetWorldToScreen(m_EntityPosition, Scene::m_Camera);
-	m_CurrentTime += dT;
-	m_TextOpacity -= 119.5f * dT; 
-	m_TextOpacity = std::clamp(static_cast<float>(m_TextOpacity), 0.0f, 255.0f);
-	if(m_CurrentTime < m_PopupTime){
-		DrawTextEx(G_VARS.FONT, m_Text.c_str(), m_TextPosition, 38 * G_VARS.WIDTH_SCALE, G_VARS.FONT_SPACING, {m_Red, m_Green, m_Blue, m_TextOpacity});
-	}else{
-		m_CurrentTime = 0.0f;
-		G_VARS.POPUP_TEXT = false;
-		m_TextOpacity = 255;
-	}
-}
-
-void Scene::ResetPopupText(){
-	m_EntityPosition = {};
-	m_CurrentTime = 0.0f;
-	m_TextOpacity = 255;
-	G_VARS.POPUP_TEXT = false;
-}
-
-void Scene::SetPopupInfo(std::string text, Vector3 enemyPos, unsigned char red, unsigned char green, unsigned char blue){
-	m_Text = text,
-	m_EntityPosition = enemyPos;
-	m_Red = red;
-	m_Green = green;
-	m_Blue = blue;
-	
+void Scene::DrawPopupMessages(){
+    for (auto& message : m_PopupMessages) {
+        message.Draw(m_Camera);
+    }
 }
 
 void Scene::DisplayInteractText(){
@@ -137,6 +113,11 @@ void Scene::Update(float& dT){
 		UpdateMusicStream(m_LevelMusic);
 	}
 
+	// TODO: REMOVE TESTING KEYBIND LATER
+	if(IsKeyPressed(KEY_L)){
+		std::cout << m_PopupMessages.size() << std::endl;
+	}
+
 	if(IsKeyPressed(KEY_E)){
 		for( auto& loader : Scene::m_LevelLoaders){
 			if(CheckCollisionBoxes(Scene::m_Player->GetCollider(), loader->GetInteractCollider())){
@@ -174,6 +155,17 @@ void Scene::Update(float& dT){
 	}
 
 // Updating Vectors & Collision Checks
+	if(!m_PopupMessages.empty()){
+		std::erase_if(m_PopupMessages, [](Message& message){
+			return !message.IsActive();
+		});
+
+		for( auto& message : m_PopupMessages){
+			if(message.IsActive()){
+				message.Update(dT);
+			}
+		}
+	}
 	// Entities
 	// TODO Make sure to update this when done with refactor
 	if(!m_Entities.empty()){
@@ -241,26 +233,22 @@ void Scene::Update(float& dT){
 									// Would look a lot cleaner than what we have right now
 									structure->TakeDamage(m_Player->m_AxeTier + 10.0f / 10.0f);
 									m_Player->m_ToolSwung = true;
-									// Need to get around only being able to display one thing at a time
-									// Need to somehow add this function call inside of each entity/structure's draw call
-									// Somehow draw text in the 3d space
-									// Still need to find a way to display multiple text on the screen using this system!
-									// What if the entity subclass had a text variable, and instead of global flag for showing text, it was on taking damage
-									// Since even skill is just damaging the strucure?
-									if(G_VARS.POPUP_TEXT){
-										ResetPopupText();
-									}
 
-									m_Text = std::format("{:.2f}/{:.2f}", structure->GetHealth(), structure->GetMaxHealth());
+									std::string popupText = std::format("{:.2f}/{:.2f}", structure->GetHealth(), structure->GetMaxHealth());
+									Vector3 popupPosition = structure->GetPos();
+									m_PopupMessages.emplace_back(popupText, popupPosition);
+									
 								}
 								else if(m_Player->m_AxeTier < structure->GetTier()){
-									m_Text = "Axe tier is not high enough.";
+									std::string popupText = "Axe tier is not high enough.";
+									Vector3 popupPosition = structure->GetPos();
+									m_PopupMessages.emplace_back(popupText, popupPosition);	
 								}
 								else{
-									m_Text = "This resource is depleted!";
+									std::string popupText = "This resource is depleted!";
+									Vector3 popupPosition = structure->GetPos();
+									m_PopupMessages.emplace_back(popupText, popupPosition);	
 								}
-								SetPopupInfo(m_Text, structure->GetPos(), 0, 255, 255);
-								G_VARS.POPUP_TEXT = true;
 								break;
 							}
 							// TODO Mining Section 
@@ -339,12 +327,10 @@ void Scene::Update(float& dT){
 						enemy->TakeDamage(projectile->GetDamage());
 						enemy->GetPos().x += projectile->GetVector().x * 10.0f * dT;
 						enemy->GetPos().z += projectile->GetVector().y * 10.0f * dT;
-						if(G_VARS.POPUP_TEXT){
-							ResetPopupText();
-						}
-						m_Text = std::format("{:.2f}", projectile->GetDamage());
-						SetPopupInfo(m_Text, enemy->GetPos(), 255, 0, 0);
-						G_VARS.POPUP_TEXT = true;
+
+						std::string popupText = std::format("{:.2f}", projectile->GetDamage());
+						Vector3 popupPosition = enemy->GetPos();
+						m_PopupMessages.emplace_back(popupText, popupPosition);	
 						break;
 					}
 				}
@@ -384,8 +370,9 @@ void Scene::Update(float& dT){
 							break;
 						}else{
 							// Setup check here so we can still pick up items that stack that we already have
-							SetPopupInfo("Inventory Full", m_Player->GetPos(), 255, 0, 0);
-							G_VARS.POPUP_TEXT = true;
+							std::string popupText = "Inventory is full!";
+							Vector3 popupPosition = m_Player->GetPos();
+							m_PopupMessages.emplace_back(popupText, popupPosition);	
 							break;
 						}
 					}
@@ -540,4 +527,5 @@ void Scene::Unload(){
 	m_Npcs.clear();
 	m_Items.clear();
 	m_Structures.clear();
+	m_PopupMessages.clear();
 }
