@@ -1,5 +1,6 @@
 #include "enemy.h"
 #include "classes/utilities/globalVariables.h"
+#include <algorithm>
 
 Vector3& Enemy::GetLastPos(){
 	return m_LastPos;
@@ -27,9 +28,9 @@ void Enemy::TakeDamage(float damage){
 }
 
 void Enemy::Attack(){
-	float DamageAfterDefense = m_Damage / (m_Player->GetDefense() + 100 / 100);
-	std::cout << DamageAfterDefense << std::endl;
-	m_Player->TakeDamage(DamageAfterDefense);
+	const float damageDivisor = std::max(0.1f, 1.0f + m_Player->GetDefense());
+	const float damageAfterDefense = m_Damage / damageDivisor;
+	m_Player->TakeDamage(damageAfterDefense);
 	m_AttackTimer = 0.0f;
 
 }
