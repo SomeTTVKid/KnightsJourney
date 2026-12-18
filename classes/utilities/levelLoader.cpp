@@ -1,4 +1,5 @@
 #include "levelLoader.h"
+#include "classes/utilities/renderResources.h"
 
 void LevelLoader::MoveScene(){
 	PlaySound(m_TransitionSound);
@@ -22,7 +23,9 @@ void LevelLoader::Draw(Camera3D& camera){
 	Pos.y = 0.0f;
 	Pos.z += 0.3f;
 
+	RenderResources::BeginAlphaCutout();
 	DrawBillboardPro(camera, m_Texture, source, Pos, up, m_Size, {}, 0.0f, WHITE);
+	RenderResources::EndAlphaCutout();
 
 	if(G_VARS.DEBUG_MODE){
 		DrawBoundingBox(m_InteractCollider, m_Color);

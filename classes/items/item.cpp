@@ -1,5 +1,6 @@
 #include "item.h"
 #include "raymath.h"
+#include "classes/utilities/renderResources.h"
 
 void Item::Draw(Camera3D& camera){
 	if(m_IsInWorldSpace){
@@ -15,7 +16,9 @@ void Item::Draw(Camera3D& camera){
 			(float)m_Texture.width, 
 			(float)m_Texture.height};
 
+		RenderResources::BeginAlphaCutout();
 		DrawBillboardPro(camera, m_Texture, source, m_WorldPos, up, G_VARS.POTION_SIZE, {}, 0.0f, WHITE);
+		RenderResources::EndAlphaCutout();
 
 		if(G_VARS.DEBUG_MODE){
 			DrawBoundingBox( m_Collider, WHITE);

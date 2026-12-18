@@ -1,5 +1,6 @@
 #include "structure.h"
 #include "classes/scenes/scene.h"
+#include "classes/utilities/renderResources.h"
 #include <format>
 
 void Structure::Update(float& dT){
@@ -63,7 +64,9 @@ void Structure::Draw(Camera3D& camera){
 			m_Facing * m_Texture.width / m_MaxFrames, 
 			(float)m_Texture.height};
 
+		RenderResources::BeginAlphaCutout();
 		DrawBillboardPro(camera, m_Texture, source, m_Pos, up, m_Size, {}, 0.0f, m_Color);
+		RenderResources::EndAlphaCutout();
 
 		if(G_VARS.DEBUG_MODE && m_HasCollider){
 			DrawBoundingBox( m_Collider, m_Color);
