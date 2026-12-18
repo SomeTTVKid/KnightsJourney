@@ -1,5 +1,6 @@
 #include "classes/entities/entity.h"
 #include "classes/enemies/enemy.h"
+#include "classes/utilities/renderResources.h"
 
 Texture2D& Entity::GetTexture(){
 	return m_Texture;
@@ -44,6 +45,7 @@ void Entity::Draw(Camera3D& camera){
 			(float)m_Texture.height};
 		Vector2 billboardOrigin = {m_Size.x / 2.0f, 0.0f};
 
+		RenderResources::BeginAlphaCutout();
 		DrawBillboardPro(
 			camera,
 			m_Texture,
@@ -54,6 +56,7 @@ void Entity::Draw(Camera3D& camera){
 			billboardOrigin,
 			0.0f,
 			m_Color);
+		RenderResources::EndAlphaCutout();
 
 		if(this->m_HasCollider){
 			Vector3 colliderMin = { m_Pos.x + m_Size.x / 4.0f - billboardOrigin.x, m_Pos.y, m_Pos.z - m_Size.x / 6.0f };
