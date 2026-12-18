@@ -30,6 +30,7 @@ void Player::Update(float& dT){
 			if(!G_VARS.IN_DIALOGUE){
 				G_VARS.INVENTORY_OPEN = !G_VARS.INVENTORY_OPEN;
 				G_VARS.ITEM_SELECTED = false;
+				Scene::m_SelectedItem = nullptr;
 			}
 
 			if(G_VARS.INVENTORY_OPEN){

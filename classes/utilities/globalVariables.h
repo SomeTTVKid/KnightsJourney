@@ -46,17 +46,31 @@ struct GlobalVariables{
 	};
 
 	std::vector<std::string> KEYBINDS{
-		{"'E' To Interact"},
-		{"'TAB' To Open Inventory"},
-		{"'LMB' To Attack"},
-		{"'RMB' To Cast Spell"},
-		{"'1' To Switch Spells"},
-		{"'F' To Toggle Fullscreen"},
-		{"'~' To Toggle Debug-Mode"},
-		{"'Esc' To Pause Game, Leave Dialogue AND unselect currently selected item"},
-		{"'M' To Print Player Coordinates"},
-		{"'Space' To Progress Dialogue"},
-		{"'Z' To Step Back In Dialogue"}
+		{"W/A/S/D - Move"},
+		{"Left Shift - Sprint"},
+		{"Mouse Wheel - Toggle camera projection"},
+		{"'E' - Interact with NPCs, level exits, and items"},
+		{"'TAB' - Open/close inventory"},
+		{"'C' - Open/close character panel"},
+		{"LMB - Attack/use melee tool; select and interact with menus and UI"},
+		{"RMB - Cast selected spell"},
+		{"'1' - Cycle selected spell"},
+		{"'F' - Toggle fullscreen"},
+		{"'Esc' - Leave dialogue, close UI/unselect item, or pause/unpause"},
+		{"'Space' - Progress dialogue"},
+		{"'Z' - Step back in dialogue"},
+		{"'Enter' - Quit from pause or death screen"},
+		{"'~' - Toggle debug mode"},
+		{"'M' - Print player coordinates (debug)"},
+		{"'L' - Print popup message count (debug)"},
+		{"'U' - Print entity counts (debug)"},
+		{"'V' - Set 1920x1080 resolution (UI testing)"},
+		{"'Up Arrow' - Increase player stats and music volume (testing)"},
+		{"'Down Arrow' - Decrease player stats (testing)"},
+		{"'Left Arrow' - Increase game tick speed (testing)"},
+		{"'2' - Toggle axe equipped (testing)"},
+		{"'3' - Increase axe tier (testing)"},
+		{"'4' - Toggle dyslexic font spacing"}
 	};
 
 	// States

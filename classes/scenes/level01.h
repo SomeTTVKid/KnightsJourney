@@ -37,7 +37,8 @@ class Level01 : public Scene{
 		Npc* BlackSmith = nullptr;
 		size_t treeCount = 16;
 		size_t goblinCount = 3;
-		Vector2 m_MapSize = { 10.0f, 8.0f };
+		// Was 10 & 8 before
+		Vector2 m_MapSize = { 50.0f, 40.0f };
 		Vector3 m_ToTownPos = { -m_MapSize.x / 2.0f, 1.0f, 0.0f };
 		Vector3 m_ToForestPos = { 3.9f, 1.0f, -0.5f };
 		Vector3 m_CampfirePos = { 2.4f, 1.0f, 0.4f };

@@ -172,7 +172,7 @@ void SceneManager::ScaleUI(){
 		CharacterPanelStatX = m_CharacterPanel.x + 12;
 		m_ActionBar.x = G_VARS.WIDTH / 2.0f + 20 * G_VARS.WIDTH_SCALE; 
 		m_ActionBar.width = 90 * G_VARS.WIDTH_SCALE;
-		m_WeaponActionBar.x = G_VARS.WIDTH / 2.0f - 20 * G_VARS.WIDTH_SCALE - 80 * G_VARS.WIDTH_SCALE;
+		m_WeaponActionBar.x = G_VARS.WIDTH / 2.0f - 20 * G_VARS.WIDTH_SCALE - 90 * G_VARS.WIDTH_SCALE;
 		m_WeaponActionBar.width = 90 * G_VARS.WIDTH_SCALE;
 		m_SpellTexDimension = {60 * G_VARS.WIDTH_SCALE, 75 * G_VARS.HEIGHT_SCALE};
 		m_MiniMap.x = G_VARS.WIDTH - 200 * G_VARS.WIDTH_SCALE;
@@ -389,6 +389,23 @@ void SceneManager::Update(float& dT){
 			G_VARS.WIDTH_SCALE = std::clamp(G_VARS.WIDTH_SCALE, G_VARS.BASE_WIDTH / 1000.0f, 1.5f);
 			G_VARS.HEIGHT_SCALE = std::clamp(G_VARS.HEIGHT_SCALE, G_VARS.BASE_HEIGHT / 1000.0f, 1.5f);
 			
+		}
+	}
+
+	// TODO REMOVE LATER
+	// Debugging keybind for 1920x1080 ui testing
+	if(IsKeyPressed(KEY_V)){
+		if(G_VARS.IS_PAUSED != true){
+			m_UpdateUI = true;
+			G_VARS.WIDTH = 1920;
+			G_VARS.HEIGHT = 1080;
+			SetWindowSize(G_VARS.WIDTH, G_VARS.HEIGHT);
+
+			G_VARS.WIDTH_SCALE = G_VARS.WIDTH / 1000.0f;
+			G_VARS.HEIGHT_SCALE = G_VARS.HEIGHT / 1000.0f;
+
+			G_VARS.WIDTH_SCALE = std::clamp(G_VARS.WIDTH_SCALE, G_VARS.BASE_WIDTH / 1000.0f, 1.5f);
+			G_VARS.HEIGHT_SCALE = std::clamp(G_VARS.HEIGHT_SCALE, G_VARS.BASE_HEIGHT / 1000.0f, 1.5f);
 		}
 	}
 	 
@@ -609,7 +626,19 @@ void SceneManager::DrawUI(){
 			// Get the currentSpells cooldown - the timer
 			float timeRemaining = Scene::m_Player->GetSpellCooldown() - Scene::m_Player->GetCastTimer();
 			std::string timeAsString = std::format("{:.2f}", timeRemaining);
-			DrawTextPro(G_VARS.FONT, timeAsString.c_str(), {m_ActionBar.x + m_ActionBar.width / 3.5, m_ActionBar.y + m_ActionBar.height / 3.5}, {}, 0.0f, 38 * G_VARS.WIDTH_SCALE, G_VARS.FONT_SPACING, WHITE);
+			DrawTextPro(
+				G_VARS.FONT,
+				timeAsString.c_str(),
+				{
+					m_ActionBar.x + m_ActionBar.width / 3.5f,
+					m_ActionBar.y + m_ActionBar.height / 3.5f
+				},
+				{},
+				0.0f,
+				38 * G_VARS.WIDTH_SCALE,
+				G_VARS.FONT_SPACING,
+				WHITE
+			);
 		}
 		
 		// TEMP WEAPON ACTION BAR DRAW CALL
@@ -799,10 +828,10 @@ void SceneManager::DrawPauseScreen(){
 	// Could also move the artwork into this class as well then :D cleaning up that main artwork folder some more
 	// (quitGameButton, settingsButton, levelLoader)
 	// Create a new texture for a new button (continueButton)
-	DrawRectangle(0, 0, (float)G_VARS.WIDTH, (float)G_VARS.HEIGHT, { 0, 0, 0, 2 });
+	DrawRectangle(0, 0, G_VARS.WIDTH, G_VARS.HEIGHT, BLACK);
 
 	for( size_t i = 0; i < G_VARS.KEYBINDS.size(); ++i){
-		DrawText(G_VARS.KEYBINDS[i].c_str(), 0, i * 15, 15, WHITE); 
+		DrawText(G_VARS.KEYBINDS[i].c_str(), 0, i * 24, 23, WHITE);
 	}
 
 	// TODO Remove this once we have buttons in place

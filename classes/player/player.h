@@ -69,6 +69,7 @@ class Player : public Entity{
 		static inline Sound m_InventoryClose;
 		static inline Sound m_WalkingSound;
 		static inline Sound m_RunningSound;
+		//
 	private:	
 		Vector2 worldSize;
 		Vector3 m_LastPos;
@@ -89,6 +90,7 @@ class Player : public Entity{
 		float m_SpellCost{};
 		float m_Defense{};
 		size_t m_MaxInventorySize = 3;
+		int m_Copper {0};
 		// Spell settings
 		int m_SelectedSpell = 0;
 		bool m_Casted = false;

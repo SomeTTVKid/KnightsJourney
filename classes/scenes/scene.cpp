@@ -199,7 +199,7 @@ void Scene::Update(float& dT){
 		// Opacity RayCast
 		m_OpacityRay.position = m_Camera.position;
 		Vector3 m_RayTarget = Vector3Subtract(m_Camera.target, m_Camera.position);
-		m_RayTarget.x += 0.5f;
+		// m_RayTarget.x += 0.5f;
 		m_OpacityRay.direction = Vector3Normalize(m_RayTarget);
 	}else{
 		m_Camera.target = {0.0f, 0.0f, 0.0f};
