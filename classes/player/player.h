@@ -15,6 +15,7 @@ class Player : public Entity{
 		} 
 		~Player(){}
 		void Draw(Camera3D& camera) override;
+		void DrawEquippedWeapon(Camera3D& camera);
 		void checkWorldBounds();
 		void Update(float& dT) override;
 		void TakeDamage(float damage);

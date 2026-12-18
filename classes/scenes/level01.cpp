@@ -6,6 +6,7 @@
 #include "classes/npcs/npc.h"
 #include "classes/items/healthPotion.h"
 #include "classes/items/manaPotion.h"
+#include "classes/items/weapon.h"
 #include "classes/utilities/sceneManager.h"
 #include "classes/utilities/globalVariables.h"
 #include "classes/structures/trees.h"

@@ -5,6 +5,7 @@
 #include "classes/scenes/levelStates.h"
 #include "classes/utilities/globalVariables.h"
 #include "classes/utilities/levelLoader.h"
+#include "classes/utilities/renderResources.h"
 #include "classes/projectiles/projectile.h"
 #include <algorithm>
 #include <memory>
@@ -318,8 +319,41 @@ std::string& Player::GetCurrentSpellCooldown(){
 	return m_CurrentSpellCooldown;
 }
 
-void::Player::Draw(Camera3D& camera){
+void Player::Draw(Camera3D& camera){
 	Entity::Draw(camera);
+	DrawEquippedWeapon(camera);
+}
+
+void Player::DrawEquippedWeapon(Camera3D& camera){
+	if(!m_MeleeSlot){
+		return;
+	}
+
+	Texture2D& texture = m_MeleeSlot->GetTexture();
+	Vector3 cameraForward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+	Vector3 worldUp = {0.0f, 1.0f, 0.0f};
+	Vector3 billboardRight = Vector3Normalize(Vector3CrossProduct(cameraForward, worldUp));
+	Vector3 billboardUp = Vector3Normalize(Vector3CrossProduct(billboardRight, cameraForward));
+
+	Rectangle source = {
+		0.0f,
+		0.0f,
+		static_cast<float>(texture.width) * m_Facing,
+		static_cast<float>(texture.height)
+	};
+
+	Vector3 weaponPos = Vector3Add(
+		m_Pos,
+		Vector3Add(
+			Vector3Scale(billboardRight, 0.6f * m_Facing),
+			Vector3Scale(billboardUp, 0.5f)
+		)
+	);
+
+	RenderResources::BeginAlphaCutout();
+	DrawBillboardPro(camera, texture, source, weaponPos, billboardUp, {0.8f, 0.8f}, {0.4f, 0.4f}, 0.0f, WHITE);
+	RenderResources::EndAlphaCutout();
+
 }
 
 float& Player::GetDamage(){
