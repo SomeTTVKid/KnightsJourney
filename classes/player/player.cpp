@@ -73,7 +73,7 @@ void Player::Update(float& dT){
 			std::cout << "Items Size: " << Scene::m_Items.size() << std::endl;
 				//std::cout << "Equipment Size " << m_Equipment.size() << std::endl;
 				std::cout << "Melee Weapon " << (m_MeleeSlot ? "present" : "none") << std::endl;
-
+			std::cout << "Quest Log Size: " << Scene::m_Player->GetQuests().size() << std::endl;
 		}
 
 		// MELEE ATTACK
@@ -538,4 +538,8 @@ void Player::checkWorldBounds(){
 	}else{
 		m_LastPos = m_Pos;
 	}
+}
+
+std::vector<Quest>& Player::GetQuests(){
+	return m_Quests;
 }

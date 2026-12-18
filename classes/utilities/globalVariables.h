@@ -23,6 +23,28 @@ struct GlobalVariables{
 		CAMPFIRE_ID
 	};
 
+	enum class EnemyTypes{
+		GOBLIN,
+		KNIGHT
+	};
+
+	enum class DamageTypes{
+		PROJECTILE,
+		MELEE
+	};
+
+	enum class ProjectileTypes{
+		SPELL,
+		ARROW
+	};
+
+	enum class Elements{
+		NONE,
+		FIRE,
+		FROST,
+		SHOCK
+	};
+
 	std::vector<std::string> KEYBINDS{
 		{"'E' To Interact"},
 		{"'TAB' To Open Inventory"},

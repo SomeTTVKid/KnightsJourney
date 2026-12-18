@@ -87,6 +87,7 @@ class SceneManager{
 		std::string frametime;
 		std::string m_ActiveQuest {"Save the BlackSmith from the Goblins!"};
 		//
+		int m_QuestToDisplayIndex = 0;
 	//
 
 	// Character Panel Rectangles

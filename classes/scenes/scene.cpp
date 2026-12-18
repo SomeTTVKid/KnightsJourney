@@ -6,8 +6,63 @@
 #include "classes/utilities/globalVariables.h"
 #include "classes/utilities/levelLoader.h"
 #include "classes/scenes/levelStates.h"
+#include "rlgl.h"
 #include <algorithm>
 #include <format>
+#include <iostream>
+
+
+// For testing quests states and requirements
+namespace {
+const char* ToString(GlobalVariables::EnemyTypes enemyType) {
+	switch (enemyType) {
+		case GlobalVariables::EnemyTypes::GOBLIN: return "Goblin";
+		case GlobalVariables::EnemyTypes::KNIGHT: return "Knight";
+	}
+	return "Unknown enemy";
+}
+
+const char* ToString(GlobalVariables::ProjectileTypes projectileType) {
+	switch (projectileType) {
+		case GlobalVariables::ProjectileTypes::SPELL: return "Spell";
+		case GlobalVariables::ProjectileTypes::ARROW: return "Arrow";
+	}
+	return "Unknown projectile";
+}
+
+const char* ToString(GlobalVariables::Elements element) {
+	switch (element) {
+		case GlobalVariables::Elements::NONE: return "None";
+		case GlobalVariables::Elements::FIRE: return "Fire";
+		case GlobalVariables::Elements::FROST: return "Frost";
+		case GlobalVariables::Elements::SHOCK: return "Shock";
+	}
+	return "Unknown element";
+}
+
+const char* ToString(Item::ItemID itemID) {
+	switch (itemID) {
+		case Item::ItemID::HEALTH_POTION: return "Health Potion";
+		case Item::ItemID::MANA_POTION: return "Mana Potion";
+		case Item::ItemID::HELMET: return "Helmet";
+		case Item::ItemID::CHEST: return "Chest";
+		case Item::ItemID::LEGS: return "Legs";
+		case Item::ItemID::WEAPON: return "Weapon";
+	}
+	return "Unknown item";
+}
+
+const char* ToString(QuestStatus status) {
+	switch (status) {
+		case QuestStatus::Available: return "Available";
+		case QuestStatus::Active: return "Active";
+		case QuestStatus::Complete: return "Complete";
+		case QuestStatus::Failed: return "Failed";
+		case QuestStatus::Locked: return "Locked";
+	}
+	return "Unknown status";
+}
+}
 
 void Scene::SetInteractText(){
 	G_VARS.DISPLAY_TEXT = true;
@@ -319,20 +374,34 @@ void Scene::Update(float& dT){
 
 				// Collision with enemies
 				for( auto& enemy : m_Enemies){
-					if(CheckCollisionBoxes(projectile->GetCollider(), enemy->GetCollider())){
-						projectile->GetState() = false;
-						// When we add spell effects
-						// Check for boolean spell state here
-						// Then apply the effect BEFORE doing damage for future thinking
-						enemy->TakeDamage(projectile->GetDamage());
-						enemy->GetPos().x += projectile->GetVector().x * 10.0f * dT;
-						enemy->GetPos().z += projectile->GetVector().y * 10.0f * dT;
+					if(enemy->GetState()){
+						if(CheckCollisionBoxes(projectile->GetCollider(), enemy->GetCollider())){
+							const bool wasAlive = enemy->GetState();
+							const Vector3 enemyLastPos = enemy->GetPos();
 
-						std::string popupText = std::format("{:.2f}", projectile->GetDamage());
-						Vector3 popupPosition = enemy->GetPos();
-						m_PopupMessages.emplace_back(popupText, popupPosition);	
-						break;
+							enemy->TakeDamage(projectile->GetDamage());
+							enemy->GetPos().x += projectile->GetVector().x * 10.0f * dT;
+							enemy->GetPos().z += projectile->GetVector().y * 10.0f * dT;
+
+							if(wasAlive && !enemy->GetState()){
+								EnemyKilledInfo info{
+									enemy->GetEnemyType(),
+									enemyLastPos,
+									projectile->GetKillCause()
+								};
+
+								m_Events.push_back(std::make_unique<EnemyKilled>(info));
+							}
+
+							projectile->GetState() = false;
+
+							std::string popupText = std::format("{:.2f}", projectile->GetDamage());
+							Vector3 popupPosition = enemy->GetPos();
+							m_PopupMessages.emplace_back(popupText, popupPosition);
+							break;
+						}
 					}
+
 				}
 
 				// Collision with structures
@@ -356,14 +425,24 @@ void Scene::Update(float& dT){
 
 	// Items
 	if(!m_Items.empty()){
-		for( auto& item : m_Items){
+		for(auto& item : m_Items){
 			if(item && item->GetState()){
 				if(CheckCollisionBoxes(m_Player->GetCollider(), item->GetCollider())){
 					SetInteractText();
 					if(IsKeyPressed(KEY_E)){
 						if(m_Player->GetInventory().size() < m_Player->GetInventoryMaxSize()){
+							const ItemPickedupInfo pickupInfo{
+								item->GetID(),
+								item->GetPos(),
+								1
+							};
+
 							item->GetState() = false;
 							m_Player->AddToInventory(item);
+							m_Events.push_back(
+								std::make_unique<ItemPickedup>(pickupInfo)
+							);
+
 							auto itemToRemove = std::find(m_Items.begin(), m_Items.end(), item);
 							m_Items.erase(itemToRemove);
 							PlaySound(m_PickUpAudio);
@@ -372,7 +451,7 @@ void Scene::Update(float& dT){
 							// Setup check here so we can still pick up items that stack that we already have
 							std::string popupText = "Inventory is full!";
 							Vector3 popupPosition = m_Player->GetPos();
-							m_PopupMessages.emplace_back(popupText, popupPosition);	
+							m_PopupMessages.emplace_back(popupText, popupPosition);
 							break;
 						}
 					}
@@ -467,9 +546,52 @@ void Scene::Update(float& dT){
 
 	Scene::m_Player->Update(dT);
 
+	// Quest event handler
+	if(!m_Events.empty()){
+		for(const auto& event : m_Events){
+			for(auto& quest : Scene::m_Player->GetQuests()){
+				std::vector<int> previousProgress;
+				previousProgress.reserve(quest.GetObjectives().size());
+				for (const auto& objective : quest.GetObjectives()) {
+					previousProgress.push_back(objective.progress);
+				}
+				const QuestStatus previousStatus = quest.GetStatus();
+
+				event->Dispatch(quest);
+
+				bool loggedQuestHeader = false;
+				const auto& objectives = quest.GetObjectives();
+				for (size_t i = 0; i < objectives.size(); ++i) {
+					const auto& objective = objectives[i];
+					if (objective.progress == previousProgress[i]) {
+						continue;
+					}
+
+					if (!loggedQuestHeader) {
+						std::cout << "[Quest] " << quest.GetName()
+							<< " (ID " << quest.GetID() << ")\n";
+						loggedQuestHeader = true;
+					}
+
+					std::cout << "  " << objective.description << ": "
+						<< objective.progress << "/" << objective.targetCount << '\n';
+				}
+
+				if (quest.GetStatus() != previousStatus) {
+					if (!loggedQuestHeader) {
+						std::cout << "[Quest] " << quest.GetName()
+							<< " (ID " << quest.GetID() << ")\n";
+					}
+					std::cout << "  Status: " << ToString(previousStatus)
+						<< " -> " << ToString(quest.GetStatus()) << '\n';
+				}
+			}
+		}
+		m_Events.clear();
+	}
 }
 
-void Scene::Draw() {
+void Scene::Draw(){
 	BuildFrame();
 
 	// Draw
@@ -528,4 +650,5 @@ void Scene::Unload(){
 	m_Items.clear();
 	m_Structures.clear();
 	m_PopupMessages.clear();
+	m_Events.clear();
 }

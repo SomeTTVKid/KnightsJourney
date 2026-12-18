@@ -1,6 +1,7 @@
 #pragma once
 #include "classes/entities/entity.h"
 #include "classes/items/item.h"
+#include "classes/quests/quests.h"
 #include <string>
 #include <vector>
 #include <memory>
@@ -48,6 +49,7 @@ class Player : public Entity{
 		float& GetCastTimer();
 		size_t& GetInventoryMaxSize();
 		bool& GetCastedState();
+		std::vector<Quest>& GetQuests();
 		//
 		Texture2D m_SpellTexture = LoadTexture("classes/projectiles/artwork/fireball_image.png");
 		//
@@ -105,12 +107,14 @@ class Player : public Entity{
 		// Walk audio
 		float m_WalkSoundTimer{};
 		float m_WalkSoundMax {2.5f};
-		//
+		// Inventory
 		std::map<std::shared_ptr<Item>, int> m_Inventory{};
 		std::shared_ptr<Item> m_MeleeSlot = nullptr;
 		std::shared_ptr<Item> m_WandSlot = nullptr;
 		std::shared_ptr<Item> m_NecklaceSlot = nullptr;
 		std::shared_ptr<Item> m_Ring01Slot = nullptr;
 		std::shared_ptr<Item> m_Ring02Slot = nullptr;
+		// Quests
+		std::vector<Quest> m_Quests;
 
 };

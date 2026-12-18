@@ -24,6 +24,38 @@ void Level01::Load(){
 	Scene::m_Player->GetWorldSize() = m_MapSize;
 	Scene::m_Player->GetPos() = Scene::m_Player->GetSpawnPoint();
 
+
+	// TODO
+	// This is for testing purposes
+	// This duplicates the quest
+	// Figure out a way to create all quests in the beginning once?
+	// Unless we tie the quest to the first load of a level?
+	Scene::m_Player->GetQuests().emplace_back(
+		1,
+		"Goblin Killer",
+		std::vector<QuestObjective>{
+			{"Kill 3 Goblins.",
+			KillRequirement{GlobalVariables::EnemyTypes::GOBLIN},
+			3}
+		}
+	);
+
+	// Scene::m_Player->GetQuests().emplace_back(
+	// 	1,
+	// 	"Potion Collector",
+	// 	std::vector<QuestObjective>{
+	// 		{"Collect a health potion",
+	// 		PickupRequirement{Item::ItemID::HEALTH_POTION},
+	// 		1},
+
+	// 		{"Collect a mana potion",
+	// 		PickupRequirement{Item::ItemID::MANA_POTION},
+	// 		1}
+	// 	}
+	// );
+
+	Scene::m_Player->GetQuests()[0].GetStatus() = QuestStatus::Active;
+
 	// Enemy Setup
 	Enemy::SetTarget(m_Player);
 
@@ -72,7 +104,7 @@ void Level01::Load(){
 
 	// Goblins
 	for( size_t g = 0; g < goblinCount; ++g){
-		auto goblin = std::make_unique<Enemy>(goblinTex, G_VARS.GOBLIN_SIZE, goblinPositions[g], G_VARS.LEFT, true, G_VARS.ENEMY_ID, 5.0f, 1.5f, 1.9f, 0.5f);
+		auto goblin = std::make_unique<Enemy>(goblinTex, G_VARS.GOBLIN_SIZE, goblinPositions[g], G_VARS.LEFT, true, G_VARS.ENEMY_ID, 5.0f, 1.5f, 1.9f, 0.5f, GlobalVariables::EnemyTypes::GOBLIN);
 		Scene::m_Enemies.push_back(std::move(goblin));
 	};
 

@@ -668,12 +668,53 @@ void SceneManager::DrawUI(){
 
 // Current Active Quest
 	// TODO Make this a variable that we can acccess and change to update current quest objective
-	DrawTextEx(
-		G_VARS.FONT, 
-		m_ActiveQuest.c_str(), 
-		{m_ActiveQuestRec.x + 10 * G_VARS.WIDTH_SCALE, m_ActiveQuestRec.y + 5 * G_VARS.HEIGHT_SCALE},
-		25 * G_VARS.WIDTH_SCALE, G_VARS.FONT_SPACING, WHITE);
+	// DrawTextEx(
+	// 	G_VARS.FONT,
+	// 	Scene::m_Player->GetQuests()[m_QuestToDisplayIndex].GetName().c_str(),
+	// 	{m_ActiveQuestRec.x + 10 * G_VARS.WIDTH_SCALE, m_ActiveQuestRec.y + 5 * G_VARS.HEIGHT_SCALE},
+	// 	25 * G_VARS.WIDTH_SCALE, G_VARS.FONT_SPACING, WHITE);
 
+	const auto& quests = Scene::m_Player->GetQuests();
+
+	if (!quests.empty()) {
+		const Quest& quest = quests.front();
+		const float x = m_ActiveQuestRec.x + 10 * G_VARS.WIDTH_SCALE;
+		float y = m_ActiveQuestRec.y + 5 * G_VARS.HEIGHT_SCALE;
+
+		DrawTextEx(
+			G_VARS.FONT,
+			quest.GetName().c_str(),
+			{x, y},
+			22 * G_VARS.WIDTH_SCALE,
+			G_VARS.FONT_SPACING,
+			WHITE
+		);
+
+		y += 28 * G_VARS.HEIGHT_SCALE;
+
+		for (const QuestObjective& objective : quest.GetObjectives()) {
+			const std::string text = std::format(
+				"{}: {}/{}",
+				objective.description,
+				objective.progress,
+				objective.targetCount
+			);
+
+			DrawTextEx(
+				G_VARS.FONT,
+				text.c_str(),
+				{x, y},
+				16 * G_VARS.WIDTH_SCALE,
+				G_VARS.FONT_SPACING,
+				WHITE
+			);
+
+			y += 20 * G_VARS.HEIGHT_SCALE;
+		}
+	}
+
+// TODO
+// Put all of these draw calls in their own functions
 // Character Panel
 	if(G_VARS.CHARACTER_PANEL && !G_VARS.IN_DIALOGUE){
 		// Character Panel

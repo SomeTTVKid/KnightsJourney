@@ -6,6 +6,7 @@
 #include "classes/npcs/npc.h"
 #include "classes/structures/structure.h"
 #include "classes/utilities/messages.h"
+#include "classes/utilities/events.h"
 #include <vector>
 #include <variant>
 #include <memory>
@@ -55,6 +56,7 @@ class Scene{
 		static inline std::vector<std::shared_ptr<Item>> m_Items;
 		static inline std::vector<std::unique_ptr<Structure>> m_Structures;
 		static inline std::vector<Message> m_PopupMessages;
+		static inline std::vector<std::unique_ptr<Event>> m_Events;
 		//
 		static inline Sound m_PickUpAudio;
 		static inline Sound m_LevelEnterAudio;
