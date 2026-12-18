@@ -4,15 +4,100 @@
 #include "classes/utilities/sceneManager.h"
 #include "classes/utilities/globalVariables.h"
 #include "classes/utilities/levelLoader.h"
+#include "classes/utilities/renderResources.h"
 #include "classes/projectiles/projectile.h"
 #include "classes/items/healthPotion.h"
 #include "classes/items/manaPotion.h"
+#include "classes/items/weapon.h"
+ 
+// For VerySleepy Profiling
+// mingw32-make clean
+// mingw32-make BUILD_MODE=PROFILE
 
-// valgrind --tool=callgrind ./KnightsJourney
-// Potential TODO
-// Could also look into where exactly our raycast is postitioned in regards to the player size, y might be off
+// Fix npc interact rect
+
+// Flesh out weapon swing and attack
+// Make sure to emit event of enemy killed when doing melee
+
+// Finish inventory interactions:
+// Unequip items
+// Check for click collision on other equipment slots
+
+// Fix level loader out positions for level 3
+
+// Change health and mana potions to be prefabs within consumables?
+
+// Make maps bigger
+
+// Enemeies need a inventory of dropped items
+// My guess is roll on enemy death an inventory 
+// Each enemy type will have a drop table
+// Weight the loot 
+// Randomoly roll for loot at death
+// Use on EnemyKilled event to spawn a corpse version at the location
+// Need UI for dead enemy inventory
+
+// Look into cleanup for corpses
+// If a corpse is empty, remove it from the game
+ 
+// What if its not empty? keep it until level unload?
+// Probably fine to use this method tbh
 
 // TODO NEXT
+
+// Create a vector for completed quests
+// Create a journel UI for looking at quests
+// Allow setting a quest active
+// Update scenemanager active quest drawing to reflect
+
+// QUEST JOURNAL
+// Active quest should be white
+// Completed quest should be grey or darker
+
+// Create event system and tie everything into it
+// EVENTS:
+//		EnemyKilled(EnemyType, DamageType)
+//		ItemPickedUp(Item ID)
+//		LevelLoad(Level)
+//		NpcInteraction / Dialogue Index?
+//		LevelUp(Current player level)
+
+// QUEST SYSTEM
+
+// First Quest
+// QuestID: SaveBlacksmith
+// Name: A knight is needed
+
+// Objectives:
+//	Kill the three goblins
+// 	Talk to the Blacksmith
+
+// Reward: 
+//	1 Health Potion
+//	1 Gold Coin???
+
+// Emit events at the actual game actions.
+// Send a kill event when an enemy changes from alive to dead, exactly once. Send a pickup event only after the inventory accepts the item. Melee and spell hits both need to pass along their damage type; the current damage calls only pass an amount.
+
+// Represent quests as objectives with progress.
+// Each objective needs a type, a target count, current progress, and optional filters like “fire damage” or “health potion.” A quest can contain one or more objectives. Start with count-based objectives; add more complicated rules only when you need them.
+
+// Add a quest manager to connect events and objectives.
+// It should hold the quests and their states, receive events, and update every matching objective in active quests. Keep this logic out of the enemy, item, and player classes.
+
+// Handle completion once.
+// When all objectives are done, mark the quest complete and trigger its reward or other completion effect once—not every frame. Decide how quests become active and whether completed quests can be repeated.
+
+// Add the UI and save/load afterward.
+// First verify progress internally or with temporary debug output. Once the rules work, show quest status in the UI. Save/load can come later; it will need to store quest states and objective progress.
+
+// Useful checks as you build
+// A hit that doesn’t kill an enemy doesn’t count as a kill.
+// One enemy death counts only once, including if more damage is applied afterward.
+// A fire-kill objective doesn’t count melee or frost kills.
+// A full inventory doesn’t produce an item-pickup event.
+// Two active quests can both progress from the same event, but only when their filters match.
+// Inactive or already-completed quests don’t progress.
 
 // Add state to structures
 // Create fake light source?
@@ -82,6 +167,8 @@
 // Unbind chicken mode from down key
 // Make downkey lower whatever up key increases
 // Rename and create new player variables,
+
+// What does this mean???
 // We need a base value variable for player stats
 // We also need changing variables for our player stats
 
@@ -98,7 +185,6 @@
 // TODO Remove public member variables from player class and add in getters/setters
 
 // TODO Add in the ability to unequip items/weapons
-
 // TODO Add in the ability to equip equipment and auto un-equip currently equipped items
 // Add checks for clicking on an item when that slot is already taken up
 // Prompt to equip new item
@@ -201,6 +287,7 @@ int main(){
 
 	CloseAudioDevice();
 
+	RenderResources::UnloadAlphaCutoutShader();
 	CloseWindow();
 
 }
@@ -251,6 +338,7 @@ void LoadGlobalTexturesAndAudio(){
 	Player::m_InventoryClose = LoadSound("audio/ui/inventory_close.wav");
 	Player::m_WalkingSound = LoadSound("audio/player/walking.wav");
 	Player::m_RunningSound = LoadSound("audio/player/running.wav");
+	RenderResources::LoadAlphaCutoutShader();
 
 	// GLOBAL STATIC VARIABLE
 	G_VARS.FONT = LoadFont("font/ladyRadical.ttf");
